@@ -38,11 +38,12 @@ try {
     'codex' {
       if ($Interactive) { codex -m $modelId -c "model_reasoning_effort=`"$e`"" $body }
       # workspace-write sandbox: Codex can edit this repo only; network on so it can npm install.
-      else { codex exec -m $modelId -c "model_reasoning_effort=`"$e`"" -s workspace-write -c 'sandbox_workspace_write.network_access=true' $body }
+      # The prompt goes in through stdin ("-"): multi-line arguments break in the npm PowerShell shim.
+      else { $body | codex exec -m $modelId -c "model_reasoning_effort=`"$e`"" -s workspace-write -c 'sandbox_workspace_write.network_access=true' - }
     }
     'claude' {
       if ($Interactive) { claude --model $modelId --effort $e $body }
-      else { claude -p --model $modelId --effort $e --permission-mode acceptEdits $body }
+      else { $body | claude -p --model $modelId --effort $e --permission-mode acceptEdits }
     }
     default { throw "Unknown tool '$tool' in $PromptFile" }
   }
