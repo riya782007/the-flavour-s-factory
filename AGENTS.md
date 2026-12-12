@@ -16,7 +16,7 @@ Billing stays on **Petpooja** (we never replace it). We build around it:
 - **Web**: Next.js (App Router, TypeScript, Server Actions), Tailwind CSS, shadcn/ui. Hosted on **Vercel** (primary) — AWS Amplify Gen 2 is the fallback host.
 - **Database/Auth**: **Supabase** (Postgres + Row Level Security + Supabase Auth for staff). Migrations live in `supabase/migrations/`.
 - **Background jobs / AI**: **AWS Lambda** (Node.js 22+, TypeScript) + EventBridge Scheduler, **Amazon Bedrock** (Claude models) for message personalisation. Infra in `infra/` with AWS CDK. Region: `ap-south-1` (Mumbai) unless Bedrock model availability forces otherwise.
-- **Messaging**: WhatsApp Business Cloud API (Meta). Only pre-approved templates for outbound marketing.
+- **Messaging**: the restaurant **already runs automated WhatsApp** through an existing provider (name to be confirmed). Integrate with that provider's API/webhooks and its existing number and templates; do not set up a second WhatsApp number or replace it. Only pre-approved templates for outbound marketing.
 - **Tests**: Vitest (unit), Playwright (e2e). CI: GitHub Actions.
 
 ## Folder layout (target)
