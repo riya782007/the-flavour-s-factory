@@ -1,5 +1,13 @@
 # Tool setup and sign-ins (Windows)
 
+## Cloud projects created (12 Dec 2026)
+- GitHub: https://github.com/riya782007/the-flavour-s-factory (main pushed). It is **public**; make it private in repo Settings.
+- Supabase: project `flavours-factory`, ref `ngkwhllrbzabrscrmtsd`, region ap-south-1 (Mumbai), free plan.
+  URL https://ngkwhllrbzabrscrmtsd.supabase.co. Service-role key: copy from Supabase → Project Settings → API keys, and add it yourself
+  (`vercel env add SUPABASE_SERVICE_ROLE_KEY`); never paste it in chat.
+- Vercel: project `flavours-factory` (Hobby, region bom1), with NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY set.
+  Connect the GitHub repo in Vercel → Project → Settings → Git if it isn't linked.
+
 State on 12 Dec 2026, checked on this laptop:
 
 | Tool | Installed | Signed in | What you still do |
@@ -59,5 +67,4 @@ Windows App Control blocks the unsigned `supabase.exe`, so we don't use the CLI 
 - Codex has the Supabase plugin enabled in its config; it will ask you to sign in the first time it uses it.
 - Migrations still live as SQL files in `supabase/migrations/` so they can be applied either way.
 
-Your Supabase org has 3 paused projects (Akash ERP, cited, mba-dev). The free plan allows 2 active
-projects, so a new "flavours-factory" project may need one of them left paused. Decide before we create it.
+The `flavours-factory` project is the only active one in the org; the other 3 stay paused (free plan allows 2 active).
