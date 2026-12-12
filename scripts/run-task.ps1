@@ -37,7 +37,8 @@ try {
   switch ($tool) {
     'codex' {
       if ($Interactive) { codex -m $modelId -c "model_reasoning_effort=`"$e`"" $body }
-      else { codex exec -m $modelId -c "model_reasoning_effort=`"$e`"" --full-auto $body }
+      # workspace-write sandbox: Codex can edit this repo only; network on so it can npm install.
+      else { codex exec -m $modelId -c "model_reasoning_effort=`"$e`"" -s workspace-write -c 'sandbox_workspace_write.network_access=true' $body }
     }
     'claude' {
       if ($Interactive) { claude --model $modelId --effort $e $body }
