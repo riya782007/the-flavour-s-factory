@@ -13,9 +13,10 @@ Billing stays on **Petpooja** (we never replace it). We build around it:
 5. **Owner dashboard** — customers, visits, campaign results, one-click campaigns.
 
 ## Stack (do not change without asking)
-- **Web**: Next.js (App Router, TypeScript, Server Actions), Tailwind CSS, shadcn/ui. Hosted on **Vercel** (primary) — AWS Amplify Gen 2 is the fallback host.
+- **Web**: Next.js (App Router, TypeScript, Server Actions), Tailwind CSS, shadcn/ui. **Production runs on Cloudflare Workers** via the `@opennextjs/cloudflare` adapter (`wrangler.jsonc`, `npm run deploy`). Vercel is used only for free preview deploys during development. Avoid Next.js features the adapter doesn't support (check opennext.js.org/cloudflare before using caching/ISR APIs or `next/image` loaders; use `unoptimized` images or Cloudflare Images).
 - **Database/Auth**: **Supabase** (Postgres + Row Level Security + Supabase Auth for staff). Migrations live in `supabase/migrations/`.
-- **Background jobs / AI**: **AWS Lambda** (Node.js 22+, TypeScript) + EventBridge Scheduler, **Amazon Bedrock** (Claude models) for message personalisation. Infra in `infra/` with AWS CDK. Region: `ap-south-1` (Mumbai) unless Bedrock model availability forces otherwise.
+- **Background jobs**: **Cloudflare Cron Triggers** (a separate small Worker in `workers/jobs/`, e.g. win-back daily 11:00 IST = `30 5 * * *` UTC). Secrets via `wrangler secret put`.
+- **AI**: **Amazon Bedrock** in `ap-south-1` (Mumbai), model `anthropic.claude-haiku-5-5` (env `BEDROCK_MODEL_ID`), called from Workers with `aws4fetch` using a least-privilege IAM user that can only `bedrock:InvokeModel` that model. No other AWS resources unless asked.
 - **Messaging**: the restaurant **already runs automated WhatsApp** through an existing provider (name to be confirmed). Integrate with that provider's API/webhooks and its existing number and templates; do not set up a second WhatsApp number or replace it. Only pre-approved templates for outbound marketing.
 - **Tests**: Vitest (unit), Playwright (e2e). CI: GitHub Actions.
 
@@ -25,14 +26,14 @@ app/                 Next.js routes (site, /join, /dashboard, /api)
 components/          UI components (shadcn in components/ui)
 lib/                 shared logic (loyalty rules, whatsapp client, supabase clients)
 supabase/migrations/ SQL migrations (one file per change)
-infra/               AWS CDK app (Lambdas, schedules, IAM, Bedrock access)
-lambdas/             Lambda handlers (winback, petpooja-sync, ai-personalise)
+workers/jobs/        Cloudflare cron Worker (winback, petpooja-sync) + wrangler config
+lib/ai/              Bedrock personalisation (shared by app and jobs worker)
 prompts/             task prompts for Codex / Claude Code (see docs/MODEL-GUIDE.md)
 docs/                guides
 ```
 
 ## Rules
-- **Secrets**: never hard-code or commit keys. Use `.env.local` (git-ignored), Vercel env vars, AWS Secrets Manager. Keep `.env.example` up to date with names only.
+- **Secrets**: never hard-code or commit keys. Use `.env.local` (git-ignored) locally and `wrangler secret put` / Cloudflare dashboard in production. Keep `.env.example` up to date with names only.
 - **Privacy (India DPDP Act 2023)**: store explicit consent (timestamp, source, text shown) before any WhatsApp marketing; honour STOP/opt-out immediately; keep only phone, name, birthday (optional), visits, points.
 - **Supabase**: RLS on every table. Service-role key only on the server/Lambda, never in the browser.
 - **Money/points**: integers (paise / points), never floats.

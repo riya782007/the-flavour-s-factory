@@ -68,3 +68,13 @@ Windows App Control blocks the unsigned `supabase.exe`, so we don't use the CLI 
 - Migrations still live as SQL files in `supabase/migrations/` so they can be applied either way.
 
 The `flavours-factory` project is the only active one in the org; the other 3 stay paused (free plan allows 2 active).
+
+## Step 6 — Cloudflare (production host)
+Wrangler 4.173 is installed. Sign in once:
+```powershell
+wrangler login
+```
+Then check with `wrangler whoami` and copy the Account ID into `CLOUDFLARE_ACCOUNT_ID` in `.env.local`.
+
+## AWS note
+The AWS connector is signed in as the **root** user (account 777539904420). Create an admin user in IAM Identity Center for daily work and enable MFA on root. Bedrock Claude Haiku 5.5 is available in ap-south-1.
