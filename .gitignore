@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+.env
+.env.*
+!.env.example
+.vercel/
+.amplify/
+amplify_outputs.json
+cdk.out/
+coverage/
+playwright-report/
+test-results/
+supabase/.temp/
+*.log
+.DS_Store
