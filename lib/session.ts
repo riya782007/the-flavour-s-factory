@@ -9,7 +9,7 @@ const STAFF_COOKIE = "ff_s";
 export function sessionSecret(): string {
   const s = process.env.SESSION_SECRET;
   if (s && s.length >= 32) return s;
-  if (process.env.NODE_ENV === "production" && process.env.DEMO_MODE !== "true") {
+  if (process.env.NODE_ENV === "production" && !isDemo()) {
     throw new Error("SESSION_SECRET must be set (32+ characters)");
   }
   return "demo-only-secret-change-me-demo-only-secret";
